@@ -53,12 +53,16 @@ def documents_folder() -> Optional[Path]:
 
 
 def default_roots() -> List[SaveRoot]:
-    appdata = _env("APPDATA")
-    local = _env("LOCALAPPDATA")
-    public = _env("PUBLIC", "C:\\Users\\Public" if sys.platform == "win32" else None)
-    programdata = _env("PROGRAMDATA")
-    docs = documents_folder()
+    if sys.platform != "win32":
+        return linux_roots()
+    return _windows_roots(
+        _env("APPDATA"), _env("LOCALAPPDATA"), _env("PUBLIC", "C:\\Users\\Public"),
+        _env("PROGRAMDATA"), documents_folder(),
+    )
 
+
+def _windows_roots(appdata: Optional[Path], local: Optional[Path], public: Optional[Path],
+                   programdata: Optional[Path], docs: Optional[Path]) -> List[SaveRoot]:
     roots: List[SaveRoot] = []
 
     def add(emulator: str, base: Optional[Path], *parts: str, user_level: bool = False) -> None:
@@ -100,6 +104,48 @@ def default_roots() -> List[SaveRoot]:
             seen.add(key)
             unique.append(root)
     return unique
+
+
+def proton_prefixes(home: Path) -> List[Path]:
+    """Wine prefixes of Steam's Proton games: native Steam, Flatpak Steam and the ~/.steam link."""
+    steam_dirs = [
+        home / ".local" / "share" / "Steam",
+        home / ".var" / "app" / "com.valvesoftware.Steam" / ".local" / "share" / "Steam",
+        home / ".steam" / "steam",
+    ]
+    prefixes: List[Path] = []
+    seen = set()
+    for steam in steam_dirs:
+        try:
+            games = list((steam / "steamapps" / "compatdata").iterdir())
+        except OSError:
+            continue
+        for game in games:
+            pfx = game / "pfx"
+            key = os.path.realpath(pfx)
+            if pfx.is_dir() and key not in seen:
+                seen.add(key)
+                prefixes.append(pfx)
+    return prefixes
+
+
+def linux_roots(home: Optional[Path] = None) -> List[SaveRoot]:
+    """Linux: native Goldberg saves, plus the Windows emulator folders inside each Proton/Wine prefix."""
+    home = home or Path.home()
+    roots = [SaveRoot("Goldberg", home / ".local" / "share" / "Goldberg SteamEmu Saves")]
+    for prefix in proton_prefixes(home):
+        drive_c = prefix / "drive_c"
+        users = drive_c / "users"
+        try:
+            user_dirs = [u for u in users.iterdir() if u.is_dir() and u.name.lower() != "public"]
+        except OSError:
+            continue
+        for user in user_dirs:
+            roots += _windows_roots(
+                user / "AppData" / "Roaming", user / "AppData" / "Local", users / "Public",
+                drive_c / "ProgramData", user / "Documents",
+            )
+    return roots
 
 
 COMMON_GAME_FOLDERS = (
