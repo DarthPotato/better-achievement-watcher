@@ -53,12 +53,13 @@ def documents_folder() -> Optional[Path]:
 
 
 def default_roots() -> List[SaveRoot]:
-    if sys.platform != "win32":
-        return linux_roots()
-    return _windows_roots(
-        _env("APPDATA"), _env("LOCALAPPDATA"), _env("PUBLIC", "C:\\Users\\Public"),
+    windows = sys.platform == "win32"
+    roots = _windows_roots(
+        _env("APPDATA"), _env("LOCALAPPDATA"), _env("PUBLIC", "C:\\Users\\Public" if windows else None),
         _env("PROGRAMDATA"), documents_folder(),
     )
+    # Off Windows the variables above are usually unset; saves live in Proton/Wine prefixes.
+    return roots if windows else roots + linux_roots()
 
 
 def _windows_roots(appdata: Optional[Path], local: Optional[Path], public: Optional[Path],
