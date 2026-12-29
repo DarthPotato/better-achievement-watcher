@@ -3,6 +3,8 @@
 Steam-style "Achievement unlocked" popups and an achievement viewer for games running on
 Steam emulators (Goldberg, GSE/gbe_fork, CODEX, RUNE, EMPRESS, OnlineFix, CreamAPI, ...).
 
+![Better Achievement Watcher showing Dying Light achievement progress](docs/better-achievement-watcher-dying-light.png)
+
 It watches the files those emulators write when you unlock something. It then shows a
 popup over your game with the real name, description, icon, and global rarity from Steam.
 The viewer lists every game it found, with progress, unlock dates, and locked achievements.
