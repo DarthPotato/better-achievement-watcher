@@ -872,6 +872,27 @@ class UniverseLanTests(unittest.TestCase):
         self.assertTrue(schema.info("SECRET").hidden)
 
 
+class LinuxRootsTests(unittest.TestCase):
+    def test_native_goldberg_and_proton_prefix_saves(self):
+        from baw.locations import linux_roots
+        from baw.scanner import scan_root
+
+        home = Path(tempfile.mkdtemp(dir=TMP))
+        write(home / ".local" / "share" / "Goldberg SteamEmu Saves" / "381210" / "achievements.json", {})
+        pfx_user = (home / ".local" / "share" / "Steam" / "steamapps" / "compatdata" / "1245620" / "pfx"
+                    / "drive_c" / "users" / "steamuser")
+        write(pfx_user / "AppData" / "Roaming" / "Goldberg SteamEmu Saves" / "1245620" / "achievements.json", {})
+        (pfx_user.parent / "Public").mkdir(parents=True)
+        # Flatpak Steam: same layout under the Flatpak data dir.
+        flat = (home / ".var" / "app" / "com.valvesoftware.Steam" / ".local" / "share" / "Steam"
+                / "steamapps" / "compatdata" / "99" / "pfx" / "drive_c" / "users" / "steamuser")
+        write(flat / "AppData" / "Roaming" / "Steam" / "CODEX" / "99" / "achievements.json", {})
+
+        saves = [s for root in linux_roots(home) for s in scan_root(root)]
+        self.assertEqual(sorted((s.appid, s.emulator) for s in saves),
+                         [(99, "CODEX"), (381210, "Goldberg"), (1245620, "Goldberg")])
+
+
 class BuildTests(unittest.TestCase):
     def test_app_does_not_import_what_the_exe_leaves_out(self):
         import ast
