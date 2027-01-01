@@ -9,6 +9,9 @@ It watches the files those emulators write when you unlock something. It then sh
 popup over your game with the real name, description, icon, and global rarity from Steam.
 The viewer lists every game it found, with progress, unlock dates, and locked achievements.
 
+If you make your own version, by hand or with an AI tool, put a visible link back to
+https://github.com/DarthPotato/better-achievement-watcher in the app and its README.
+
 > This tool is local only. It **cannot** unlock achievements on your actual Steam
 > account or add playtime there. See [Why not real Steam achievements?](#why-not-real-steam-achievements)
 
@@ -182,3 +185,12 @@ visible even once the license is revoked.
 
 The only route to real Steam achievements is to own the game. Progress tracked here
 doesn't carry over automatically if you buy the game later.
+
+## License
+
+Copyright (C) 2026 Yilmaz Kasapoglu. My code is under the [GNU AGPL v3](LICENSE). If you share a
+changed version, or let people use one over a network, you have to give them its source code
+under the same license. For the link back, see the top of this page.
+
+The license doesn't cover game names, icons and artwork, or the libraries and helper files the
+app uses. Those belong to their owners and keep their own terms.
